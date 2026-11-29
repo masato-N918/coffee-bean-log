@@ -10,6 +10,11 @@ FRONTEND_DIR=/var/www/coffee-bean-log
 BACKEND_DIR=/opt/coffee-bean-log/backend
 ENV_DIR=/etc/coffee-bean-log
 
+# --- タイムゾーン -----------------------------------------------------------
+# Python の datetime.now()（サンプルデータの投入など）やログの時刻を日本時間にする。
+# ローカルの MySQL・RDS のパラメータグループ（time_zone = Asia/Tokyo）とそろえる
+timedatectl set-timezone Asia/Tokyo
+
 # --- パッケージ -------------------------------------------------------------
 dnf install -y nginx
 
