@@ -1,0 +1,2 @@
+# シェルスクリプトは Linux（EC2）で実行するため、Windows でチェックアウトしても改行を LF に固定する
+*.sh text eol=lf
