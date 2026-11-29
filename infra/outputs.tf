@@ -8,6 +8,11 @@ output "public_ip" {
   value       = aws_instance.app.public_ip
 }
 
+output "db_endpoint" {
+  description = "RDS の接続先（VPC 内からのみ接続できる）"
+  value       = aws_db_instance.main.endpoint
+}
+
 output "app_url" {
   description = "アプリの URL"
   value       = "http://${aws_instance.app.public_ip}/"
