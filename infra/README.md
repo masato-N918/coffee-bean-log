@@ -25,10 +25,27 @@ cd infra
 terraform init
 terraform plan
 terraform apply     # RDS の作成に約10分かかる。出力される instance_id・public_ip・app_url を控える
+cd ..
 
-# EC2 にログイン（22番ポートは開けていないため SSM 経由）
+# デプロイ（ビルド → 転送 → uv sync → alembic upgrade head → 再起動 → ヘルスチェック）
+# -Seed を付けるとサンプルデータも入れる
+powershell -ExecutionPolicy Bypass -File scripts\deploy.ps1 -Seed
+
+# EC2 にログインしたいとき（22番ポートは開けていないため SSM 経由）
 aws ssm start-session --target <instance_id>
 
 # 作業が終わったら必ず削除する
+cd infra
 terraform destroy
 ```
+
+### デプロイスクリプトのオプション
+
+| オプション | 内容 |
+|---|---|
+| `-Seed` | サンプルデータ（`backend/scripts/seed.py`）も投入する |
+| `-SkipBuild` | frontend のビルドを省略し、既存の `frontend/dist` を使う |
+| `-IdentityFile <パス>` | SSH 秘密鍵（既定: `~/.ssh/coffee-bean-log`） |
+| `-Region <リージョン>` | 既定: `ap-northeast-1` |
+
+`terraform apply` 直後は EC2 の初回セットアップ（user_data）が終わっていないことがあるが、スクリプトが接続できるまで・セットアップが終わるまで待つ。
