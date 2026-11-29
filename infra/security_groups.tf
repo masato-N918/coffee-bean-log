@@ -25,3 +25,23 @@ resource "aws_vpc_security_group_egress_rule" "web_all" {
   cidr_ipv4         = "0.0.0.0/0"
   ip_protocol       = "-1"
 }
+
+# RDS 用。EC2（web-sg）からの DB 接続だけを許可する
+resource "aws_security_group" "db" {
+  name        = "${var.project}-db-sg"
+  description = "RDS: MySQL from web-sg only"
+  vpc_id      = aws_vpc.main.id
+
+  tags = {
+    Name = "${var.project}-db-sg"
+  }
+}
+
+resource "aws_vpc_security_group_ingress_rule" "db_mysql" {
+  security_group_id            = aws_security_group.db.id
+  description                  = "MySQL from web-sg"
+  referenced_security_group_id = aws_security_group.web.id
+  ip_protocol                  = "tcp"
+  from_port                    = 3306
+  to_port                      = 3306
+}

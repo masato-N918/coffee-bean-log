@@ -16,8 +16,15 @@ resource "aws_instance" "app" {
   iam_instance_profile   = aws_iam_instance_profile.ec2.name
   key_name               = aws_key_pair.main.key_name
 
-  user_data                   = file("${path.module}/user_data.sh")
+  user_data = templatefile("${path.module}/user_data.sh", {
+    region                 = var.region
+    database_url_parameter = aws_ssm_parameter.database_url.name
+  })
   user_data_replace_on_change = true
+
+  # user_data で Parameter Store を読むため、権限が付いてから起動する
+  # （パラメータ自体は上の参照で先に作られる。RDS の完成を待ってから起動することになる）
+  depends_on = [aws_iam_role_policy.ec2_get_parameter]
 
   root_block_device {
     volume_type = "gp3"

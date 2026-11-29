@@ -30,3 +30,21 @@ variable "instance_type" {
   type        = string
   default     = "t4g.micro"
 }
+
+variable "db_instance_class" {
+  description = "RDS のインスタンスクラス（Arm）"
+  type        = string
+  default     = "db.t4g.micro"
+}
+
+variable "db_name" {
+  description = "RDS に作成するデータベース名"
+  type        = string
+  default     = "coffee_bean_log"
+}
+
+variable "db_username" {
+  description = "RDS のマスターユーザー名（アプリもこのユーザーで接続する）"
+  type        = string
+  default     = "app"
+}

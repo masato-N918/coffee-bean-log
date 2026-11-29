@@ -1,7 +1,8 @@
 #!/bin/bash
 # EC2 の初回起動時に1回だけ実行されるセットアップ。
 # 実行ログは EC2 上の /var/log/cloud-init-output.log で確認できる。
-# DATABASE_URL の取得（/etc/coffee-bean-log/env の作成）は RDS を作るステップで追加する。
+# Terraform の templatefile で読み込むため、ドル記号＋波かっこの形は Terraform の変数として展開される
+# （シェルの変数は波かっこなしの $NAME で書く）。
 set -euxo pipefail
 
 APP_USER=ec2-user
@@ -19,8 +20,9 @@ sudo -u "$APP_USER" -i sh -c 'curl -LsSf https://astral.sh/uv/install.sh | sh'
 # 画面（frontend/dist）と API（backend）は SCP で ec2-user として転送するため、所有者を ec2-user にする
 install -d -o "$APP_USER" -g "$APP_USER" -m 755 "$FRONTEND_DIR"
 install -d -o "$APP_USER" -g "$APP_USER" -m 755 "$BACKEND_DIR"
-# 環境変数ファイル（DATABASE_URL）の置き場所。パスワードを含むため root 以外は読めないようにする
-install -d -o root -g root -m 700 "$ENV_DIR"
+# 環境変数ファイル（DATABASE_URL）の置き場所。パスワードを含むため root と ec2-user 以外は読めないようにする
+# （ec2-user はデプロイ時に alembic upgrade head の前に読み込む）
+install -d -o root -g "$APP_USER" -m 750 "$ENV_DIR"
 
 # --- nginx ------------------------------------------------------------------
 # 標準の nginx.conf には 80 番の既定 server ブロックがあるため、最小構成に置き換える
@@ -103,3 +105,18 @@ WantedBy=multi-user.target
 EOF
 
 systemctl daemon-reload
+
+# --- DB の接続情報 ------------------------------------------------------------
+# Parameter Store から DATABASE_URL を取得して環境変数ファイルに書く。
+# パスワードがログに残らないよう、この部分はコマンドの表示（set -x）を止める
+set +x
+DATABASE_URL=$(aws ssm get-parameter \
+  --region "${region}" \
+  --name "${database_url_parameter}" \
+  --with-decryption \
+  --query Parameter.Value \
+  --output text)
+install -o root -g "$APP_USER" -m 640 /dev/null "$ENV_DIR/env"
+printf 'DATABASE_URL=%s\n' "$DATABASE_URL" > "$ENV_DIR/env"
+unset DATABASE_URL
+set -x
