@@ -42,8 +42,13 @@ frontend/
     ├── main.ts          # アプリの生成・Pinia / Router の登録
     ├── App.vue          # ルートコンポーネント
     ├── router/          # 画面のルーティング（Vue Router）
-    ├── stores/          # 状態管理（Pinia）
+    ├── stores/          # 状態管理（Pinia）。豆一覧の絞り込み・並び順の条件
     ├── views/           # 画面ごとのコンポーネント
-    ├── components/      # 共通部品
-    └── assets/          # CSS など
+    ├── components/      # 共通部品（確認ダイアログ・評価の表示と入力など）
+    ├── api/             # バックエンド API の呼び出し
+    ├── forms/           # フォームの入力値と入力チェック
+    ├── constants/       # 選択肢のコード値と表示名
+    ├── types/           # 型定義（豆・抽出記録）
+    ├── assets/          # CSS など
+    └── __tests__/       # テストの共通設定（各テストは各ディレクトリの __tests__/ に置く）
 ```
