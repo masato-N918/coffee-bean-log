@@ -18,8 +18,10 @@ timedatectl set-timezone Asia/Tokyo
 # --- パッケージ -------------------------------------------------------------
 dnf install -y nginx
 
-# uv（Python 本体と依存パッケージは、デプロイ時の uv sync で uv が用意する）
-sudo -u "$APP_USER" -i sh -c 'curl -LsSf https://astral.sh/uv/install.sh | sh'
+# uv（Python 本体と依存パッケージは、デプロイ時の uv sync で uv が用意する）。
+# 作り直しても同じ環境になるよう、ローカルと同じバージョンを指定する（要件定義書の 6.1 バージョン）
+UV_VERSION=0.13.9
+sudo -u "$APP_USER" -i sh -c "curl -LsSf https://astral.sh/uv/$UV_VERSION/install.sh | sh"
 
 # --- 配置先ディレクトリ -----------------------------------------------------
 # 画面（frontend/dist）と API（backend）は SCP で ec2-user として転送するため、所有者を ec2-user にする
