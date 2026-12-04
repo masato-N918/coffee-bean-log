@@ -28,11 +28,20 @@ function closeOnOutside(e: MouseEvent) {
 }
 onMounted(() => document.addEventListener('click', closeOnOutside))
 onUnmounted(() => document.removeEventListener('click', closeOnOutside))
+
+// Esc で閉じ、フォーカスを開くボタン（summary）に戻す（パネル内のチェックボックスにいても閉じる）
+const summaryEl = useTemplateRef<HTMLElement>('summaryEl')
+function closeOnEsc(e: KeyboardEvent) {
+  if (!details.value?.open) return
+  e.preventDefault()
+  details.value.open = false
+  summaryEl.value?.focus()
+}
 </script>
 
 <template>
-  <details ref="details" class="multi">
-    <summary>{{ summary }}</summary>
+  <details ref="details" class="multi" @keydown.esc="closeOnEsc">
+    <summary ref="summaryEl">{{ summary }}</summary>
     <div class="multi-panel">
       <div v-for="g in ROAST_GROUPS" :key="g.value" class="multi-group">
         <label>
