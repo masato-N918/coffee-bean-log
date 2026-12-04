@@ -1,4 +1,4 @@
-import { NotFoundError } from '@/api/errors'
+import { apiError, apiFetch, NotFoundError } from '@/api/errors'
 import type { Bean, BeanInput, BeanListQuery } from '@/types/bean'
 
 // 開発時は vite.config.ts のプロキシで /api をバックエンド（FastAPI）に転送する
@@ -22,43 +22,39 @@ export function buildBeansQuery(query: BeanListQuery = {}): string {
 /** 豆の一覧を取得する。条件を渡すと絞り込み・並び替えをする */
 export async function fetchBeans(query: BeanListQuery = {}): Promise<Bean[]> {
   const qs = buildBeansQuery(query)
-  const res = await fetch(qs ? `${BASE_URL}?${qs}` : BASE_URL)
-  if (!res.ok) {
-    throw new Error(`豆の一覧を取得できませんでした（${res.status}）`)
-  }
+  const res = await apiFetch(qs ? `${BASE_URL}?${qs}` : BASE_URL)
+  if (!res.ok) throw await apiError(res, '豆の一覧を取得できませんでした')
   return res.json()
 }
 
 /** 豆を1件取得する。見つからないときは NotFoundError を投げる */
 export async function fetchBean(id: number): Promise<Bean> {
-  const res = await fetch(`${BASE_URL}/${id}`)
+  const res = await apiFetch(`${BASE_URL}/${id}`)
   if (res.status === 404) throw new NotFoundError('豆が見つかりません')
-  if (!res.ok) {
-    throw new Error(`豆の情報を取得できませんでした（${res.status}）`)
-  }
+  if (!res.ok) throw await apiError(res, '豆の情報を取得できませんでした')
   return res.json()
 }
 
 /** 豆を登録する。登録した豆（id 付き）を返す */
 export async function createBean(input: BeanInput): Promise<Bean> {
-  const res = await fetch(BASE_URL, jsonRequest('POST', input))
-  if (!res.ok) throw new Error(`豆を保存できませんでした（${res.status}）`)
+  const res = await apiFetch(BASE_URL, jsonRequest('POST', input))
+  if (!res.ok) throw await apiError(res, '豆を保存できませんでした')
   return res.json()
 }
 
 /** 豆を編集する（全項目を置き換える） */
 export async function updateBean(id: number, input: BeanInput): Promise<Bean> {
-  const res = await fetch(`${BASE_URL}/${id}`, jsonRequest('PUT', input))
+  const res = await apiFetch(`${BASE_URL}/${id}`, jsonRequest('PUT', input))
   if (res.status === 404) throw new NotFoundError('豆が見つかりません')
-  if (!res.ok) throw new Error(`豆を保存できませんでした（${res.status}）`)
+  if (!res.ok) throw await apiError(res, '豆を保存できませんでした')
   return res.json()
 }
 
 /** 豆を削除する（その豆の抽出記録も一緒に削除される） */
 export async function deleteBean(id: number): Promise<void> {
-  const res = await fetch(`${BASE_URL}/${id}`, { method: 'DELETE' })
+  const res = await apiFetch(`${BASE_URL}/${id}`, { method: 'DELETE' })
   if (res.status === 404) throw new NotFoundError('豆が見つかりません')
-  if (!res.ok) throw new Error(`豆を削除できませんでした（${res.status}）`)
+  if (!res.ok) throw await apiError(res, '豆を削除できませんでした')
 }
 
 export function jsonRequest(method: 'POST' | 'PUT', body: unknown): RequestInit {
